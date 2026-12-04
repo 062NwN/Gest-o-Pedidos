@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from fastapi.middleware.cors import CORSMiddleware
 
 # Importando Rotas
-from routers import pedido
+from app.routers import pedido, register, login
 
 # Carregando .env
 load_dotenv()
@@ -28,6 +28,8 @@ host = os.getenv('HOST')
 
 # Iniciando Rotas
 app.include_router(pedido.router)
+app.include_router(register.router)
+app.include_router(login.router)
 
 @app.get('/')
 def servidor():

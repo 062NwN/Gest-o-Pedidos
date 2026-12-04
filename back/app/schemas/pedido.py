@@ -1,8 +1,9 @@
 from pydantic import BaseModel, Field
-from models.pedido import statusPedido
+from app.models.pedido import statusPedido
 from datetime import date, datetime
 from decimal import Decimal
-from schemas.item_pedido import ItemPedidoCreate, ItemPedidoResponse, ItemPedidoUpdate
+from app.schemas.item_pedido import ItemPedidoCreate, ItemPedidoResponse, ItemPedidoUpdate
+from uuid import UUID
 
 class PedidoCreate(BaseModel):
     numero_pedido: str
@@ -46,3 +47,4 @@ class PedidoResponse(BaseModel):
     criado_em: datetime
     atualizado_em: datetime
     valor_total: Decimal | None = None
+    id_usuario: UUID

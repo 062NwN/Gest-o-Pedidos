@@ -27,3 +27,4 @@ class Pedido(BaseModel):
     criado_em: datetime
     atualizado_em: datetime
     valor_total: Decimal | None = None
+    id_usuario: UUID

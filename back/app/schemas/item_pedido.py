@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from models.item_pedido import UnidadeMedida
+from app.models.item_pedido import UnidadeMedida
 from decimal import Decimal 
 from datetime import datetime
 

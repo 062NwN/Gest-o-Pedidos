@@ -1,16 +1,19 @@
-from fastapi import APIRouter, HTTPException
-from config.database import supabase
-from schemas.pedido import PedidoCreate
+from fastapi import APIRouter, HTTPException, Depends
+from app.config.database import supabase
+from app.schemas.pedido import PedidoCreate
+from uuid import UUID
+from app.config.security import get_usuario_atual
 
 # Cria o roteador com prefixo e tags
 router = APIRouter(
-    prefix='/pedidos',
+    prefix='/api/pedidos',
     tags=['Pedidos']
 )
 
 @router.post('/', status_code=201)
-def criar_pedido(pedido: PedidoCreate):
+def criar_pedido(pedido: PedidoCreate, usuario: UUID = Depends(get_usuario_atual)):
     try:
+        # PROCURA SE O NUMERO DO PEDIDO FOI CRIADO ANTES
         dados = supabase.table('pedidos').select('numero_pedido').eq(
             'numero_pedido', pedido.numero_pedido
         ).execute()
@@ -27,20 +30,26 @@ def criar_pedido(pedido: PedidoCreate):
                 detail='O número do pedido ja foi cadastrado anteriormente!'
             )
 
+        # CRIA UM DICIONARIO DO PEDIDO PARA MANDA PARA O SUPABASE
         dicionario_pedido = pedido.model_dump(exclude={'itens'}, mode='json')
 
+        # SUBSTITUI O VALOR TOTAL DO BANCO
         dicionario_pedido['valor_total'] = str(valor_total)
+        dicionario_pedido['id_usuario'] = str(usuario.id) 
 
+        # MANDA PRO BANCO DE DADOS
         resposta = supabase.table('pedidos').insert(dicionario_pedido).execute()
 
         itens = []
         id_pedido = resposta.data[0]['id']
 
+        # PERCORRE CADA ITEM DO PEDIDO E ADICIONA O ID DO PEDIDO
         for item in pedido.itens:
             dados_itens = item.model_dump(mode='json')
             dados_itens['pedido_id'] = id_pedido
             itens.append(dados_itens)
 
+        # MANDA O ITEM DO PEDIDO PARA O BANCO DE DADOS
         resposta_itens = supabase.table('itens_pedido').insert(itens).execute()
 
         return {
